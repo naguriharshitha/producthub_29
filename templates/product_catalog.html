@@ -3,10 +3,24 @@
 
 {% block content %}
 
-<h2>Product Catalog</h2>
+<div style="padding:20px;">
+    <h2>Product Catalog</h2>
 
-<div style="margin-top:20px;">
-    <img src="{% static 'images/catalog.png' %}" alt="Product Catalog" style="max-width:100%; border-radius:10px;">
+    <div style="display:flex; gap:20px; margin-top:20px;">
+
+        <a href="{% url 'product_series' 'g' %}">
+            <div style="padding:20px; background:#eee;">G Series</div>
+        </a>
+
+        <a href="{% url 'product_series' 'jz' %}">
+            <div style="padding:20px; background:#eee;">JZ Series</div>
+        </a>
+
+        <a href="{% url 'product_series' 'amz' %}">
+            <div style="padding:20px; background:#eee;">AMZ Series</div>
+        </a>
+
+    </div>
 </div>
 
 {% endblock %}

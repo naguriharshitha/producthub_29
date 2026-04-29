@@ -5,16 +5,33 @@
 {% block content %}
 
 <h2>Sales Dashboard</h2>
+    {% if not editable %}
+    <p style="color:#ff9800; font-weight:500;">
+        ⚠ You have view-only access
+    </p>
+    {% endif %}
 <p>Select Call Type</p>
 
 <div class="card-grid">
 
-    <div class="card" onclick="window.location.href='{% url 'call_a_dashboard' %}'">
+    <div class="card"
+     {% if editable %}
+     onclick="window.location.href='{% url 'call_a_dashboard' %}'"
+     style="cursor:pointer;"
+     {% else %}
+     style="opacity:0.6; cursor:not-allowed;"
+     {% endif %}>
         <h3>CALL A</h3>
         <p>Manage Call A operations</p>
     </div>
 
-    <div class="card" onclick="window.location.href='{% url 'call_b_dashboard' %}'">
+    <div class="card"
+     {% if editable %}
+     onclick="window.location.href='{% url 'call_b_dashboard' %}'"
+     style="cursor:pointer;"
+     {% else %}
+     style="opacity:0.6; cursor:not-allowed;"
+     {% endif %}>
         <h3>CALL B</h3>
         <p>Manage Call B operations</p>
     </div>

@@ -10,13 +10,15 @@
 <div class="container">
 
     <h2 class="title">Finance Dashboard</h2>
+    {% if not editable %}
+        <p style="color:orange;">⚠ You have view-only access</p>
+    {% endif %}
 
     <!-- 🔍 Search Bar -->
-    <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="Search by Job Number...">
-        <button onclick="searchJob()">Search</button>
-    </div>
-
+    <form method="GET">
+        <input type="text" name="job_number" placeholder="Enter Job Number">
+        <button type="submit">Search</button>
+    </form>
     <!-- 📊 Table -->
     <div class="table-wrapper">
         <table id="financeTable">
@@ -35,8 +37,8 @@
             <tbody>
                 {% for item in jobs %}
                 <tr>
-                    <td>{{ item.job_number }}</td>
-                    <td>{{ item.customer_name }}</td>
+                    <td>{{ item.job.job_number }}</td>
+                    <td>{{ item.job.customer_name }}</td>
                     <td>₹ {{ item.total_amount }}</td>
                     <td>{{ item.pi_number|default:"-" }}</td>
                     <td>
@@ -46,11 +48,12 @@
                     </td>
                     <td>{{ item.receipt_number|default:"-" }}</td>
                     <td>
+                        {% if editable %}
                         <button class="edit-btn"
                             onclick="openEditModal(
                                 '{{ item.id }}',
-                                '{{ item.job_number }}',
-                                '{{ item.customer_name }}',
+                                '{{ item.job.job_number }}',
+                                '{{ item.job.customer_name }}',
                                 '{{ item.total_amount }}',
                                 '{{ item.pi_number }}',
                                 '{{ item.payment_status }}',
@@ -58,6 +61,11 @@
                             )">
                             Edit
                         </button>
+                        {% else %}
+                        <button class="edit-btn" style="opacity:0.5; cursor:not-allowed;" disabled>
+                            View Only
+                        </button>
+                        {% endif %}
                     </td>
                 </tr>
                 {% empty %}
@@ -123,7 +131,13 @@
             </div>
 
             <div class="modal-actions">
-                <button type="submit" class="update-btn">Update</button>
+                {% if editable %}
+                        <button type="submit" class="update-btn">Update</button>
+                {% else %}
+                        <button type="button" class="update-btn" style="opacity:0.5; cursor:not-allowed;" disabled>
+                            View Only
+                        </button>
+                {% endif %}
                 <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
             </div>
 

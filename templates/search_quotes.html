@@ -1,7 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load tz %}
+
 
 {% block content %}
+{% timezone "Asia/Kolkata" %}
+
+
 
 <div style="padding:20px;">
 
@@ -70,5 +75,5 @@
     </div>
 
 </div>
-
+{% endtimezone %}
 {% endblock %}

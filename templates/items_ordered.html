@@ -92,22 +92,26 @@
 
                     <td>
                         <input type="number"
-                               name="qty_{{ order.id }}"
-                               value="{{ order.ordered_quantity }}"
-                               min="0">
+                           name="qty_{{ order.id }}"
+                           value="{{ order.ordered_quantity }}"
+                           min="0"
+                           {% if not editable %}readonly{% endif %}>
                     </td>
 
                     <td>
                         <input type="date"
-                               name="date_{{ order.id }}"
-                               value="{{ order.delivery_date|date:'Y-m-d' }}">
+                           name="date_{{ order.id }}"
+                           value="{{ order.delivery_date|date:'Y-m-d' }}"
+                           {% if not editable %}readonly{% endif %}>
                     </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
 
-        <button type="submit" class="save-btn">Save Changes</button>
+        {% if editable %}
+            <button type="submit" class="save-btn">Save Changes</button>
+        {% endif %}
     </form>
 </div>
 

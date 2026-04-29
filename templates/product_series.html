@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div style="padding:20px;">
+    <h2>{{ series }} Series</h2>
+
+    <div style="display:flex; gap:20px; flex-wrap:wrap;">
+
+        {% for img in images %}
+            <img src="{% static img %}" style="width:100%; height:auto;">
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}

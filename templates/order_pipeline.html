@@ -4,45 +4,109 @@
 {% block title %}Order Pipeline{% endblock %}
 
 {% block extra_css %}
+
 <link rel="stylesheet" href="{% static 'css/order_pipeline.css' %}">
+<style>
+/* Fallback styling (in case CSS not loaded properly) */
+.pipeline {
+    display: flex;
+    align-items: center;
+    margin-top: 30px;
+}
+
+.step {
+text-align: center;
+position: relative;
+}
+
+.circle {
+width: 40px;
+height: 40px;
+border-radius: 50%;
+background: #ccc;
+color: white;
+line-height: 40px;
+margin: auto;
+}
+
+.step.active .circle {
+background: #28a745;
+}
+
+.line {
+height: 4px;
+width: 80px;
+background: #ccc;
+}
+
+.hidden {
+display: none;
+}
+
+.message {
+margin-top: 20px;
+font-weight: bold;
+} </style>
 {% endblock %}
 
 {% block content %}
 
 <h1>Order Pipeline</h1>
 
+<!-- 🔍 SEARCH -->
+
 <div class="search-box">
-    <input type="text" id="jobNumber" placeholder="Enter Job Number">
-    <button onclick="searchJob()">Search</button>
+    <form method="GET">
+        <input type="text" name="job_number" placeholder="Enter Job Number" required>
+        <button type="submit">Search</button>
+    </form>
 </div>
 
-<div id="pipelineContainer" class="pipeline hidden">
+<!-- ❗ RESULT -->
 
-    <div class="step" id="step1">
-        <div class="circle">1</div>
-        <p>Quote Generated</p>
-    </div>
+{% if job %}
+<p><strong>Job:</strong> {{ job.job.job_number }}</p>
+<p><strong>Customer:</strong> {{ job.job.customer_name }}</p>
+{% else %}
+{% if request.GET.job_number %} <p style="color:red;">No job found</p>
+{% endif %}
+{% endif %}
 
-    <div class="line" id="line1"></div>
+<!-- 🚀 PIPELINE -->
 
-    <div class="step" id="step2">
-        <div class="circle">2</div>
-        <p>PI Generated</p>
-    </div>
+<div id="pipelineContainer" class="pipeline {% if not job %}hidden{% endif %}">
 
-    <div class="line" id="line2"></div>
+```
+<!-- STEP 1 -->
+<div class="step active">
+    <div class="circle">1</div>
+    <p>Quote Generated</p>
+</div>
 
-    <div class="step" id="step3">
-        <div class="circle">3</div>
-        <p>Payment Done</p>
-    </div>
+<div class="line"></div>
 
-    <div class="line" id="line3"></div>
+<!-- STEP 2 -->
+<div class="step {% if finance.pi_number %}active{% endif %}">
+    <div class="circle">2</div>
+    <p>PI Generated</p>
+</div>
 
-    <div class="step" id="step4">
-        <div class="circle">4</div>
-        <p>Delivered / Closed</p>
-    </div>
+<div class="line"></div>
+
+<!-- STEP 3 -->
+<div class="step {% if finance.payment_status == 'Completed' %}active{% endif %}">
+    <div class="circle">3</div>
+    <p>Payment Done</p>
+</div>
+
+<div class="line"></div>
+
+<!-- STEP 4 -->
+<div class="step {% if job.delivery_status == 'Delivered' %}active{% endif %}">
+    <div class="circle">4</div>
+    <p>Delivered / Closed</p>
+</div>
+```
 
 </div>
 
@@ -51,5 +115,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="/static/js/order_pipeline.js"></script>
+
+<!-- ❌ No JS needed for now (clean Django-driven UI) -->
+
 {% endblock %}

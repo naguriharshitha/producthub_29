@@ -13,7 +13,6 @@ urlpatterns = [
     path('add-user/', views.add_user, name='add_user'),
     path('delete-user/<int:user_id>/', views.delete_user, name='delete_user'),
     path('edit-user/<int:user_id>/', views.edit_user, name='edit_user'),
-    path('procurement-dashboard/', views.procurement_dashboard, name='procurement_dashboard'),
     path('finance-dashboard/', views.finance_dashboard, name='finance_dashboard'),
     path('management-dashboard/', views.management_dashboard, name='management_dashboard'),
     path('start-call/', views.start_call, name='start_call'),
@@ -24,10 +23,7 @@ urlpatterns = [
     path('current-stock/', views.current_stock, name='current_stock'),
     path('items-ordered/', views.items_ordered, name='items_ordered'),
     path('product-catalog/', views.product_catalog, name='product_catalog'),
-    path('update-delivery-status/', views.update_delivery_status, name='update_delivery_status'),
-    path('check-delivery-status/', views.check_delivery_status, name='check_delivery_status'),
-    path('upload-internal-po/', views.upload_internal_po, name='upload_internal_po'),
-    path('search-internal-po/', views.search_internal_po, name='search_internal_po'),
+    path('delivery-status/', views.delivery_status, name='delivery_status'),
     path('finance-dashboard/', views.finance_dashboard, name='finance_dashboard'),
     path('sales-dashboard/', views.sales_dashboard, name='sales_dashboard'),
 
@@ -64,6 +60,8 @@ urlpatterns = [
     path("edit-call-b/", views.edit_call_b, name="edit_call_b"),
     path("edit-call-b-form/<int:id>/", views.edit_call_b_form, name="edit_call_b_form"),
     path('download-ocf/<int:id>/', views.download_ocf, name='download_ocf'),
+    path('product-catalog/', views.product_catalog, name='product_catalog'),
+    path('product-catalog/<str:series>/', views.product_series, name='product_series'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

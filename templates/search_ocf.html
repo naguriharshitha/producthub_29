@@ -1,7 +1,9 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load tz %}
 
 {% block content %}
+{% timezone "Asia/Kolkata" %}
 
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 
@@ -43,5 +45,5 @@
     </table>
 
 </div>
-
+{% endtimezone %}
 {% endblock %}

@@ -1,139 +1,98 @@
 {% extends 'base.html' %}
-
 {% block content %}
 
-<style>
-.page-container {
-    padding: 20px;
-}
+<div style="padding:20px;">
 
-/* Heading */
-.page-container h2 {
-    margin-bottom: 20px;
-    color: #1f2d3d;
-}
-
-/* Search bar */
-.search-box {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 25px;
-}
-
-.search-box input {
-    padding: 10px;
-    width: 250px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-}
-
-.search-box button {
-    padding: 10px 16px;
-    border: none;
-    background-color: #2c3e50;
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.search-box button:hover {
-    background-color: #1a252f;
-}
-
-/* Table */
-.table-container {
-    max-width: 800px;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-th, td {
-    padding: 12px;
-    border-bottom: 1px solid #eee;
-    text-align: left;
-}
-
-th {
-    background-color: #f4f7fb;
-}
-
-/* Dropdown styles */
-.status-dropdown {
-    padding: 6px;
-    border-radius: 5px;
-    border: 1px solid #ccc;
-}
-
-/* Color coding */
-.status-red {
-    background-color: #ffe5e5;
-    color: #d63031;
-}
-
-.status-yellow {
-    background-color: #fff6e0;
-    color: #e1a200;
-}
-
-.status-green {
-    background-color: #e6f9ec;
-    color: #27ae60;
-}
-</style>
-
-<div class="page-container">
-
-    <h2>Update Delivery Status</h2>
-
-    <!-- Search -->
-    <form method="GET">
-        <div class="search-box">
-            <input type="text" name="job_number" placeholder="Enter Job Number" required>
-            <button type="submit">Search</button>
-        </div>
+    <h2>Procurement Status</h2>
+    {% if messages %}
+          {% for message in messages %}
+            <p style="color:red; font-weight:bold;">{{ message }}</p>
+          {% endfor %}
+    {% endif %}
+    <!-- SEARCH -->
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="job_number" placeholder="Enter Job Number" required>
+        <button name="search">Search</button>
     </form>
 
-    <!-- Results Table -->
     {% if job %}
-    <div class="table-container">
-        <table>
-            <thead>
-                <tr>
-                    <th>Job Number</th>
-                    <th>Customer Name</th>
-                    <th>Total Quantity</th>
-                    <th>Delivery Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>{{ job.job_number }}</td>
-                    <td>{{ job.customer_name }}</td>
-                    <td>{{ job.total_quantity }}</td>
-                    <td>
-                        <form method="POST">
-                            {% csrf_token %}
-                            <input type="hidden" name="job_id" value="{{ job.id }}">
 
-                            <select name="delivery_status" class="status-dropdown" onchange="this.className='status-dropdown ' + this.value">
-                                <option value="status-red" {% if job.delivery_status == "In Godown" %}selected{% endif %}>In Godown</option>
-                                <option value="status-yellow" {% if job.delivery_status == "On the Way" %}selected{% endif %}>On the Way</option>
-                                <option value="status-green" {% if job.delivery_status == "Delivered" %}selected{% endif %}>Delivered</option>
-                            </select>
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="job_id" value="{{ job.id }}">
 
-                            <button type="submit">Update</button>
-                        </form>
-                    </td>
-                </tr>
-            </tbody>
+        <table border="1" cellpadding="10" style="margin-top:20px; width:100%;">
+            <tr>
+                <th>Job No</th>
+                <th>Customer</th>
+                <th>Quantity</th>
+                <th>PO Number</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+
+            <tr>
+                <td>{{ job.job.job_number }}</td>
+                <td>{{ job.job.customer_name }}</td>
+                <td>
+                    {{ total_qty }}
+                </td>
+
+                {% if edit_mode %}
+
+                <td>
+                    <input type="text" name="po_number" value="{{ job.po_number }}"
+                       {% if not editable %}readonly{% endif %}>
+                </td>
+
+                <td>
+                    <select name="delivery_status">
+                        <option value="In Godown" {% if job.delivery_status == "In Godown" %}selected{% endif %}>🔴 In Godown</option>
+                        <option value="On the Way" {% if job.delivery_status == "On the Way" %}selected{% endif %}>🟡 On the Way</option>
+                        <option value="Delivered" {% if job.delivery_status == "Delivered" %}selected{% endif %}>🟢 Delivered</option>
+                    </select>
+                </td>
+
+                <td>
+                    {% if editable %}
+                        {% if not job.pi_number %}
+                            <span style="color:red; font-size:12px;">
+                                PI Number should be updated
+                            </span><br>
+                            <button disabled>Edit</button>
+                        {% else %}
+                            <button name="edit">Edit</button>
+                        {% endif %}
+                    {% endif %}
+                </td>
+
+                {% else %}
+
+                <td>{{ job.po_number }}</td>
+
+                <td>
+                    {% if job.delivery_status == "In Godown" %}
+                        <span style="color:red;">● In Godown</span>
+                    {% elif job.delivery_status == "On the Way" %}
+                        <span style="color:orange;">● On the Way</span>
+                    {% else %}
+                        <span style="color:green;">● Delivered</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if editable %}
+                    <button name="edit">Edit</button>
+                    {% endif %}
+                </td>
+
+                {% endif %}
+            </tr>
         </table>
-    </div>
+
+    </form>
+
     {% endif %}
 
 </div>

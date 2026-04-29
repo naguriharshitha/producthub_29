@@ -93,6 +93,7 @@
                 {% for item in inventory %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
+
                     <td>{{ item.indoor_model }}</td>
                     <td>{{ item.outdoor_model }}</td>
 
@@ -114,13 +115,13 @@
                         </span>
                     </td>
 
-                    <!-- ✅ MOQ INPUT -->
                     <td>
                         <input type="number"
-                               name="moq_{{ item.id }}"
-                               value="{{ item.moq }}"
-                               min="0"
-                               {% if request.user.category not in 'ADMIN PROCUREMENT' %}readonly{% endif %}>
+                           name="moq_{{ item.id }}"
+                           value="{{ item.moq }}"
+                           min="0"
+                           style="width:60px; text-align:center;"
+                           {% if not editable %}readonly{% endif %}>
                     </td>
                 </tr>
                 {% endfor %}
@@ -129,7 +130,7 @@
 
         <!-- ✅ BUTTON MOVED TO BOTTOM -->
         <div style="margin-top: 15px; text-align: right;">
-            {% if request.user.category in 'ADMIN PROCUREMENT' %}
+            {% if editable %}
             <button type="submit">Save MOQ</button>
             {% endif %}
         </div>

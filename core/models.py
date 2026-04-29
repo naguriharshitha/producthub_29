@@ -4,6 +4,13 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+class JobMaster(models.Model):
+    job_number = models.CharField(max_length=50, unique=True)
+    customer_name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.job_number
+
 class User(AbstractUser):
     CATEGORY_CHOICES = [
         ('ADMIN', 'Admin'),
@@ -67,10 +74,9 @@ class Order(models.Model):
 
 # ✅ FIRST define JobQuantity
 class JobQuantity(models.Model):
-    job_number = models.CharField(max_length=50, unique=True)
-    customer_name = models.CharField(max_length=100)
-
+    job = models.ForeignKey(JobMaster, on_delete=models.CASCADE)
     pi_number = models.CharField(max_length=50)
+    po_number = models.CharField(max_length=100, default="0")
 
     PI_STATUS_CHOICES = [
         ('Pending', 'Pending'),
@@ -104,7 +110,7 @@ class JobQuantity(models.Model):
     delivery_status = models.CharField(max_length=20, choices=DELIVERY_STATUS, default='In Godown')
 
     def __str__(self):
-        return self.job_number
+        return self.job.job_number
 
 
 # ✅ THEN define InternalPO
@@ -151,13 +157,15 @@ class Job(models.Model):
     payment_status = models.CharField(max_length=50)
 
 class Finance(models.Model):
-    job_number = models.CharField(max_length=50)
-    customer_name = models.CharField(max_length=100)
+    job = models.ForeignKey(JobMaster, on_delete=models.CASCADE)
     total_amount = models.DecimalField(max_digits=10, decimal_places=2)
 
     pi_number = models.CharField(max_length=50, blank=True)
     payment_status = models.CharField(max_length=20, blank=True)
     receipt_number = models.CharField(max_length=50, blank=True)
+
+    # ✅ ADD THIS FIELD
+    is_stock_updated = models.BooleanField(default=False)
 
 class CallA(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -197,7 +205,7 @@ class CallB(models.Model):
     customer_name = models.CharField(max_length=200, unique=True)
     billing_address = models.TextField()
     shipping_address = models.TextField()
-    job_number = models.CharField(max_length=100)
+    job = models.ForeignKey(JobMaster, on_delete=models.CASCADE)
     valid_for = models.IntegerField()
 
     ocf_file = models.FileField(upload_to="ocf/", null=True, blank=True)
@@ -209,3 +217,4 @@ class Notification(models.Model):
 
     def __str__(self):
         return self.message
+
